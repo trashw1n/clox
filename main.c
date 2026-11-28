@@ -36,6 +36,10 @@ static char* readFile(const char* path){
         exit(74);        
     }
     size_t bytesRead = fread(buf, sizeof(char), fileSize, file);
+    if(bytesRead < fileSize){
+        fprintf(stderr, "Could not read file \"%s\".\n", path);
+        exit(74); 
+    }
     buf[bytesRead] = '\0';
     fclose(file);
     return buf;

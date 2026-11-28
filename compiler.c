@@ -75,7 +75,7 @@ static void advance(){
         errorAtCurrent(parser.curr.start);
     } 
 }
-
+ 
 static void consume(TokenType type, const char* msg){
     if(parser.curr.type == type){
         advance();
@@ -142,7 +142,7 @@ static void emitConstant(Value value){
 
 static void number(){
     double value = strtod(parser.prev.start, NULL);
-    emitConstant(value);
+    emitConstant(NUMBER_VAL(value));
 }
 
 static void unary(){
