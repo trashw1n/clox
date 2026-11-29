@@ -49,10 +49,12 @@ static InterpretResult run(){
             double a = AS_NUMBER(pop()); \
             push(valueType(a op b)); \
         } while(false)
-
+    #ifdef DEBUG_TRACE_EXECUTION
+    printf("== BYTECODE INTERPRETATION ==\n");
+    #endif
     for(;;){
-        #ifdef DEBUG_TRACE_EXECUTION
         //for VM stack tracing and disassembling instructions.
+        #ifdef DEBUG_TRACE_EXECUTION
         printf("VALUE STACK STATE:  ");
         for(Value* slot = vm.stack; slot < vm.stackTop; slot++){
             printf("[ ");
@@ -86,6 +88,17 @@ static InterpretResult run(){
             case OP_SUBTRACT: BINARY_OP(NUMBER_VAL, -); break;
             case OP_MULTIPLY: BINARY_OP(NUMBER_VAL, *); break;
             case OP_DIVIDE: BINARY_OP(NUMBER_VAL, /); break;
+            case OP_EQUAL : {
+                Value a = pop(), b = pop();
+                push(BOOL_VAL(valuesEqual(a, b)));
+                break;
+            }
+            case OP_NIL: push(NIL_VAL); break;
+            case OP_TRUE: push(BOOL_VAL(true)); break;
+            case OP_FALSE: push(BOOL_VAL(false)); break;
+            case OP_NOT: push(BOOL_VAL(isFalsey(pop()))); break;
+            case OP_GREATER: BINARY_OP(BOOL_VAL, >); break;
+            case OP_LESS: BINARY_OP(BOOL_VAL, <); break;
         }
     }
     #undef READ_BYTE
