@@ -14,6 +14,8 @@
 static Obj* allocateObject(size_t sz, ObjType type){
     Obj* object = (Obj*)reallocate(NULL, 0, sz);
     object->type = type;
+    object->nxt = vm.objects;
+    vm.objects = object;
     return object;
 }
 

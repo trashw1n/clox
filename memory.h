@@ -2,8 +2,11 @@
 #define clox_memory_h
 
 #include "common.h"
+#include "object.h"
 
 #define THRESHOLD 8
+
+#define FREE(type, pointer) reallocate(pointer, sizeof(type), 0)
 
 #define GROW_CAPACITY(capacity) \
     ((capacity) < THRESHOLD? THRESHOLD : (capacity) * 2)
@@ -18,5 +21,6 @@
     (type*)reallocate(NULL, 0, sizeof(type) * count)
 
 void* reallocate(void* pointer, size_t oldSize, size_t newSize);
+void freeObjects();
 
 #endif

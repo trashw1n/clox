@@ -21,10 +21,11 @@ static Value peek(int dist){
 
 void initVM(){
     resetStack();
+    vm.objects = NULL;
 }
 
 void freeVM(){
-
+    freeObjects();
 }
 
 static void concat(){
