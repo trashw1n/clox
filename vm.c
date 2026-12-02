@@ -1,10 +1,13 @@
 #include<stdio.h>
 #include<stdarg.h>
+#include<string.h>
 #include "common.h"
 #include "value.h"
 #include "vm.h"
 #include "debug.h"
 #include "compiler.h"
+#include "object.h"
+#include "memory.h"
 
 VirtualMachine vm;
 
@@ -22,6 +25,18 @@ void initVM(){
 
 void freeVM(){
 
+}
+
+static void concat(){
+    ObjString* b = AS_STRING(pop());
+    ObjString* a = AS_STRING(pop());
+    int len = a->len + b->len;
+    char* chars = ALLOCATE(char, len+1);
+    memcpy(chars, a->chars, a->len);
+    memcpy(chars + a->len, b->chars, b->len);
+    chars[len] = '\0';
+    ObjString* res = takeString(chars, len);
+    push(OBJ_VAL(res));
 }
 
 static void runtimeError(const char* format, ...){
@@ -84,7 +99,18 @@ static InterpretResult run(){
                 push(NUMBER_VAL(-AS_NUMBER(pop())));
                 break;
             }
-            case OP_ADD: BINARY_OP(NUMBER_VAL, +); break;
+            case OP_ADD:{
+                if(IS_STRING(peek(0)) && IS_STRING(peek(1))) concat();
+                else if(IS_NUMBER(peek(0)) && IS_NUMBER(peek(1))){
+                    double a = AS_NUMBER(pop()), b = AS_NUMBER(pop());
+                    push(NUMBER_VAL(a + b));
+                } 
+                else{
+                    runtimeError("Operands must be two numbers or two strings.");
+                    return INTERPRET_RUNTIME_ERROR;
+                }
+                break;
+            }
             case OP_SUBTRACT: BINARY_OP(NUMBER_VAL, -); break;
             case OP_MULTIPLY: BINARY_OP(NUMBER_VAL, *); break;
             case OP_DIVIDE: BINARY_OP(NUMBER_VAL, /); break;
