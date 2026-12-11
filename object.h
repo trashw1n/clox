@@ -26,6 +26,7 @@ struct ObjString {
     Obj obj;
     int len;
     char* chars;
+    uint32_t hash;
 };
 
 ObjString* copyString(const char* chars, int len);

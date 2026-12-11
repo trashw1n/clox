@@ -16,6 +16,7 @@ static void freeObject(Obj* object){
     switch(object->type){
         case OBJ_STRING: {
             ObjString* string = (ObjString*)object;
+            //free the allocated string first, and then the wrapping object itself
             FREE_ARRAY(char, string->chars, string->len+1);
             FREE(ObjString, object);
             break;
