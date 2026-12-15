@@ -95,3 +95,23 @@ void tableAddAll(Table* from, Table* to){
         if(entry->key != NULL) tableSet(to, entry->key, entry->value);
     }
 }
+
+ObjString* tableFindString(Table* table, const char* chars, int len, uint32_t hash){
+    if(table->count == 0) return false;
+    uint32_t idx = hash % (table->capacity);
+    //linear probing    
+    for(;;){
+        Entry* entry = &table->entries[idx];
+        if(entry->key == NULL){
+            if(IS_NIL(entry->value)) return NULL; //actual end of probing sequence
+        }
+        else if(
+            entry->key->len == len && 
+            entry->key->hash == hash && 
+            memcmp(entry->key->chars, chars, len) == 0
+        ){
+            return entry->key;
+        }
+        idx = (idx + 1) % (table->capacity);
+    }
+}

@@ -22,10 +22,12 @@ static Value peek(int dist){
 void initVM(){
     resetStack();
     vm.objects = NULL;
+    initTable(&vm.strings);
 }
 
 void freeVM(){
     freeObjects();
+    freeTable(&vm.strings);
 }
 
 static void concat(){
