@@ -266,8 +266,29 @@ static void printStatement(){
     emitByte(OP_PRINT);
 }
 
+static void synchronize(){
+    parser.panicMode = false;
+    while(parser.curr.type != TOKEN_EOF){
+        if(parser.prev.type == TOKEN_SEMICOLON) return; //statement boundary
+        switch(parser.curr.type){
+            case TOKEN_CLASS:
+            case TOKEN_FUN:
+            case TOKEN_VAR:
+            case TOKEN_FOR:
+            case TOKEN_IF:
+            case TOKEN_WHILE:
+            case TOKEN_PRINT:
+            case TOKEN_RETURN:
+                return; //these tokens begin a statement (statement boundary)
+            default: ; //do nothing
+        }
+        advance();
+    }
+}
+
 static void declaration(){
-    return statement();
+    statement();
+    if(parser.panicMode) synchronize();
 }
 
 static void statement(){
