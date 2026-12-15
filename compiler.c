@@ -85,6 +85,16 @@ static void consume(TokenType type, const char* msg){
     errorAtCurrent(msg);
 }
 
+static bool check(TokenType type){
+    return parser.curr.type == type;
+}
+
+static bool match(TokenType type){
+    if(!check(type)) return false;
+    advance();
+    return true;
+}
+
 static void emitByte(uint8_t byte){
     writeChunk(currentChunk(), byte, parser.prev.line);
 }
@@ -107,6 +117,8 @@ static void endCompiler(){
 
 //forward declarations to handle cyclic calls.
 static void expression();
+static void statement();
+static void declaration();
 static ParseRule* getRule(TokenType type);
 static void parsePrecedence(Precedence precedence);
 
@@ -242,14 +254,27 @@ static void expression(){
     parsePrecedence(PREC_ASSIGNMENT);
 }
 
+static void printStatement(){
+    expression();
+    consume(TOKEN_SEMICOLON, "Expect ';' after value.");
+    emitByte(OP_PRINT);
+}
+
+static void declaration(){
+    return statement();
+}
+
+static void statement(){
+    if(match(TOKEN_PRINT)) printStatement();
+}
+
 bool compile(const char* src, Chunk* chunk){
     initScanner(src);
     compilingChunk = chunk;
     parser.hadError = false;
     parser.panicMode = false;
     advance();
-    expression();
-    consume(TOKEN_EOF, "Expect end of expression.");
+    while(!match(TOKEN_EOF)) declaration();
     endCompiler();
     return !parser.hadError; //returns false if an error occurred.
 }
