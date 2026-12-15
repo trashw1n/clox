@@ -42,6 +42,8 @@ int disassembleInstruction(Chunk* chunk, int offset){
             return simpleInstruction("OP_MULTIPLY", offset);
         case OP_DIVIDE:
             return simpleInstruction("OP_DIVIDE", offset);
+        case OP_POP:
+            return simpleInstruction("OP_POP", offset);
         case OP_NIL:
             return simpleInstruction("OP_NIL", offset);
         case OP_TRUE:

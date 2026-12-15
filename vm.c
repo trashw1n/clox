@@ -118,6 +118,7 @@ static InterpretResult run(){
             case OP_SUBTRACT: BINARY_OP(NUMBER_VAL, -); break;
             case OP_MULTIPLY: BINARY_OP(NUMBER_VAL, *); break;
             case OP_DIVIDE: BINARY_OP(NUMBER_VAL, /); break;
+            case OP_POP: pop(); break;
             case OP_EQUAL : {
                 Value a = pop(), b = pop();
                 push(BOOL_VAL(valuesEqual(a, b)));
